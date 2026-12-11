@@ -17,11 +17,15 @@
 <body>
 <main>
   <div id="top">
-    <h1 id="title" aria-label="Daily score"><img src="emoji-1.png" alt=""><img src="emoji-2.png" alt=""><img src="emoji-3.png" alt=""><img src="emoji-4.png" alt=""></h1>
     <div id="today-top">
-      <div id="date" class="muted"></div>
-      <div id="score">0</div>
+      <div class="names"><span><img src="emoji-1.png" alt="superhero"><img src="emoji-3.png" alt="girls"></span><span><i class="arm" aria-label="mechanical arm">🦾</i><img src="emoji-2.png" alt="wave"></span></div>
+      <div id="bars">
+        <div class="bar"><div class="fill" id="fill1"></div><span class="val" id="val1">0</span></div>
+        <div class="bar"><div class="fill" id="fill2"></div><span class="val" id="val2">0</span></div>
+        <div class="max"><span>30</span></div><div class="zero"></div>
+      </div>
       <div class="row"><button id="undo" class="ghost">Undo last</button><button id="rezero" class="ghost">Re-zero</button></div>
+      <div id="date" class="muted"></div>
     </div>
   </div>
   <section id="tab-today" class="tab active">
