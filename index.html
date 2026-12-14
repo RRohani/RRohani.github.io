@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Daily Score</title>
+<title>project super</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#f5ecdc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Score">
+<meta name="apple-mobile-web-app-title" content="project super">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,10 +18,10 @@
 <main>
   <div id="top">
     <div id="today-top">
-      <div class="names"><span><img class="trio" src="trio.png" alt=""></span><span><img class="trio" src="trio2.png" alt=""></span></div>
+      <div class="names"><span><b>super</b> <i class="typed"></i></span></div>
       <div id="bars">
-        <div class="bar"><div class="fill" id="fill1"></div><span class="val" id="val1">0</span></div>
-        <div class="bar"><div class="fill" id="fill2"></div><span class="val" id="val2">0</span></div>
+        <div class="bar"><div class="fill" id="fill1"></div><span class="val" id="val1">fucking</span></div>
+        <div class="bar"><div class="fill" id="fill2"></div><span class="val" id="val2">s&amp;v</span></div>
         <div class="max"><span>30</span></div><div class="zero"></div>
       </div>
       <div class="row"><button id="undo" class="ghost">Undo last</button><button id="rezero" class="ghost">Re-zero</button></div>
@@ -53,5 +53,20 @@
 </main>
 
 <script src="app.js"></script>
+<script>
+(function(){
+  var words=["fucking","s&v"],el=document.querySelector(".typed"),w=0,n=words[0].length,del=false;
+  function render(){el.textContent=words[w].slice(0,n);el.className="typed w"+w}
+  function step(){
+    if(!del){
+      if(n<words[w].length){n++;render();return setTimeout(step,110)}
+      del=true;return setTimeout(step,1600);
+    }
+    if(n>0){n--;render();return setTimeout(step,70)}
+    del=false;w=1-w;render();setTimeout(step,250);
+  }
+  render();del=true;setTimeout(step,1600);
+})();
+</script>
 </body>
 </html>

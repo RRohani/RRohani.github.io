@@ -68,3 +68,23 @@ body.graph #today-top{display:none}
 .names span{height:auto}
 .names img.trio{height:88px}
 .names img.trio{height:88px;width:100px;object-fit:contain}
+
+/* typed text above bars */
+.names span{flex-direction:column;gap:0;font-size:20px;font-weight:700;color:var(--fg);line-height:1.15;height:auto;min-height:48px;justify-content:flex-end}
+.names b{font-weight:700}
+.names .typed{font-style:normal;color:var(--acc);min-height:1.15em;white-space:nowrap}
+.names .typed::after{content:"|";margin-left:1px;font-weight:300;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* single centered one-line title */
+.names{justify-content:center;width:auto}
+.names span{width:auto;flex-direction:row;gap:.3em;justify-content:center;align-items:baseline;min-height:0;white-space:nowrap;font-size:26px}
+
+/* more space under title; bars labelled instead of showing scores */
+.names{margin-bottom:24px}
+#bars .val{font-size:13px;white-space:nowrap}
+
+.names .typed.w0,#val1{color:var(--acc)}
+.names .typed.w1,#val2{color:var(--acc)}
+#bars .val{font-weight:700}
+.names{margin-top:18px}

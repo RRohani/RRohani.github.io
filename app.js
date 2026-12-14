@@ -1,20 +1,14 @@
 // ===== EDIT THESE: buttons (label + points; negative = decreases score) =====
 // bars: [1] = bar 1 only, [2] = bar 2 only, [1, 2] = both bars
 const BUTTONS = [
-  {label: "brush teeth, make bed, LLLT",          points:   2, bars: [1]},
-  {label: "30 mins exercise",           points:   5, bars: [1]},
-  {label: "sun protection",             points:   1, bars: [1]},
-  {label: "30 mins deep research, exploration or operation work",         points:   3, bars: [2]},
-  {label: "15 mins general admin work",          points:   1, bars: [2]},
   {label: "350 cals under 2,500",       points:   5, bars: [1]},
-  {label: "brush teeth, hair serum, skin serum",  points:   2, bars: [1]},
+  {label: "30 mins exercise",           points:   5, bars: [1]},
+  {label: "personal care",              points:   1, bars: [1]},
+  {label: "30 mins deep work",          points:   3, bars: [2]},
+  {label: "15 mins admin work",         points:   1, bars: [2]},
   {label: "350 cals over 2,500",        points:  -5, bars: [1]},
-  {label: "food after 8",    note: "(outside social setting)", points:  -5, bars: [1, 2]},
-  {label: "food after 9",    note: "(outside social setting)", points: -10, bars: [1, 2]},
-  {label: "food after 9.30", note: "(outside social setting)", points: -15, bars: [1, 2]},
-  {label: "youtube video",   note: "(before 7 pm)",            points:  -5, bars: [1, 2]},
-  {label: "youtube video",   note: "(after first or after 9 pm)",     points: -10, bars: [1, 2]},
-  {label: "youtube video",   note: "(after second or after 9.30 pm)", points: -15, bars: [1, 2]},
+  {label: "out-of-hours food",          note: "(after 8pm, outside social setting)", points: -5, bars: [1, 2]},
+  {label: "out-of-hours Youtube video", note: "(outside 7-9pm)",                     points: -5, bars: [1, 2]},
   {label: "cigarette",       note: "(outside social setting)", points: -10, bars: [1]},
 ];
 const MAX = 30;   // each bar tops out here
@@ -88,7 +82,6 @@ function render() {
     fill.style.height = h + "px";
     fill.style.top = x >= 0 ? (MAX * PX - h) + "px" : (MAX * PX) + "px";
     fill.className = "fill " + (x > 0 ? "pos" : x < 0 ? "neg" : "");
-    $("#val" + (i + 1)).textContent = (x > 0 ? "+ " : x < 0 ? "- " : "") + Math.abs(x);
   });
   $("#date").textContent = new Date().toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"});
   $("#undo").disabled = !state.undo.stack.length;
