@@ -7,7 +7,7 @@ const BUTTONS = [
   {label: "Major mishap",  note: "out-of-hours YouTube video, out-of-hours food, 350 kcal over 2,500, etc.", points: -5, bars: [1]},
   {label: "Minor mishap",  note: "", points: -3, bars: [1]},
 ];
-const MAX = 30;   // the drawn bar tops out here (the score itself can go higher)
+const MAX = 50;   // the drawn bar tops out here (the score itself can go higher)
 // ====================================================================================
 
 const KEY = "dailyScore.v1";
@@ -65,7 +65,7 @@ function rezero() {
 const RIGHT = 0.8;   // fraction of the page width the bar spans (right edge of the 30 line)
 const NEG_CAP = 10;   // bar draws left of zero down to -NEG_CAP; PX (px per point) scales so the bar fills the width
 function render() {
-  const W = $("#top").clientWidth || 320, PXN = W / (MAX + NEG_CAP);   // left side: px per point (unchanged)
+  const W = $("#top").clientWidth || 320, PXN = W / (30 + NEG_CAP);   // left side: px per point (unchanged)
   const PXP = (W * RIGHT - NEG_CAP * PXN) / MAX;                        // right side: shorter
   const v = [score()];
   $("#bars").style.setProperty("--zero", NEG_CAP * PXN + "px");
