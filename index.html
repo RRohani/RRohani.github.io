@@ -18,11 +18,10 @@
 <main>
   <div id="top">
     <div id="today-top">
-      <div class="names"><span><b>super</b> <i class="typed"></i></span></div>
+      <div class="names"><span><b>super</b> <i class="typed w0"></i></span></div>
       <div id="bars">
-        <div class="bar"><div class="fill" id="fill1"></div><span class="val" id="val1">fucking</span></div>
-        <div class="bar"><div class="fill" id="fill2"></div><span class="val" id="val2">s&amp;v</span></div>
-        <div class="max"><span>30</span></div><div class="zero"></div>
+        <div class="bar"><div class="fill" id="fill1"></div></div>
+        <span id="num">0</span><div class="max"></div><div class="zero"></div>
       </div>
       <div class="row"><button id="undo" class="ghost">Undo last</button><button id="rezero" class="ghost">Re-zero</button></div>
       <div id="date" class="muted"></div>
@@ -30,42 +29,26 @@
   </div>
   <section id="tab-today" class="tab active">
     <div id="buttons"></div>
-    <a id="graph-link" href="#graph">View graph &rarr;</a>
   </section>
 
-  <section id="tab-graph" class="tab">
-    <button id="back" class="ghost">&larr; Back</button>
-    <div class="range">
-      <button data-range="7" class="chip">7d</button>
-      <button data-range="30" class="chip active">30d</button>
-      <button data-range="90" class="chip">90d</button>
-      <button data-range="0" class="chip">All</button>
-    </div>
-    <canvas id="chart"></canvas>
-    <div id="stats" class="muted"></div>
-    <div class="actions">
-      <button id="dl-csv">Download CSV</button>
-      <button id="dl-json">Download JSON</button>
-      <button id="share">Share</button>
-    </div>
-    <div id="msg" class="muted"></div>
-  </section>
 </main>
 
 <script src="app.js"></script>
 <script>
 (function(){
-  var words=["fucking","s&v"],el=document.querySelector(".typed"),w=0,n=words[0].length,del=false;
-  function render(){el.textContent=words[w].slice(0,n);el.className="typed w"+w}
+  var seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:"grapheme"}):null;
+  var split=function(s){return seg?Array.from(seg.segment(s),function(x){return x.segment}):Array.from(s)};   // emoji count as one character
+  var words=["fucking 🍆👯🏻‍♀️","clubbing 🪅🏜️","creating 🦾🌊"].map(split),el=document.querySelector(".typed"),w=0,n=0,del=false;
+  function render(){el.innerHTML=words[w].slice(0,n).map(function(c){return c.charCodeAt(0)>127?"<span class=\"e\">"+c+"</span>":c}).join("")}   // emoji get tightened in CSS
   function step(){
     if(!del){
       if(n<words[w].length){n++;render();return setTimeout(step,110)}
       del=true;return setTimeout(step,1600);
     }
     if(n>0){n--;render();return setTimeout(step,70)}
-    del=false;w=1-w;render();setTimeout(step,250);
+    del=false;w=(w+1)%words.length;render();setTimeout(step,250);
   }
-  render();del=true;setTimeout(step,1600);
+  render();setTimeout(step,800);
 })();
 </script>
 </body>

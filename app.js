@@ -1,17 +1,13 @@
-// ===== EDIT THESE: buttons (label + points; negative = decreases score) =====
-// bars: [1] = bar 1 only, [2] = bar 2 only, [1, 2] = both bars
+// ===== EDIT THESE: buttons (label + note + points; negative = decreases score) =====
 const BUTTONS = [
-  {label: "350 cals under 2,500",       points:   5, bars: [1]},
-  {label: "30 mins exercise",           points:   5, bars: [1]},
-  {label: "personal care",              points:   1, bars: [1]},
-  {label: "30 mins deep work",          points:   3, bars: [2]},
-  {label: "15 mins admin work",         points:   1, bars: [2]},
-  {label: "350 cals over 2,500",        points:  -5, bars: [1]},
-  {label: "out-of-hours food",          note: "(after 8pm, outside social setting)", points: -5, bars: [1, 2]},
-  {label: "out-of-hours Youtube video", note: "(outside 7-9pm)",                     points: -5, bars: [1, 2]},
-  {label: "cigarette",       note: "(outside social setting)", points: -10, bars: [1]},
+  {label: "Major effort",  note: "30 mins exercise, 350 kcal under 2,500, 30 mins deep work, etc.", points: 5, bars: [1]},
+  {label: "Minor effort",  note: "15 mins admin work, etc.", points: 3, bars: [1]},
+  {label: "Trivial effort", note: "make bed, brush teeth, take hair pills, use LLLT machine, apply sun cream, apply retinol cream, apply hair serum, etc.", points: 1, bars: [1]},
+  {label: "Very major mishap", note: "food binge after 10", points: -10, bars: [1]},
+  {label: "Major mishap",  note: "out-of-hours YouTube video, out-of-hours food, 350 kcal over 2,500, etc.", points: -5, bars: [1]},
+  {label: "Minor mishap",  note: "", points: -3, bars: [1]},
 ];
-const MAX = 30;   // each bar tops out here
+const MAX = 30;   // the drawn bar tops out here (the score itself can go higher)
 // ====================================================================================
 
 const KEY = "dailyScore.v1";
@@ -37,15 +33,12 @@ function rollover() {
   render();
 }
 const score = () => state.scores[today] || 0;
-const score2 = () => state.scores2[today] || 0;
 
 function press(points, bars, src) {
   rollover();
-  const d1 = bars.includes(1) ? Math.min(points, MAX - score()) : 0;    // bars stop at MAX
-  const d2 = bars.includes(2) ? Math.min(points, MAX - score2()) : 0;
+  const d1 = bars.includes(1) ? points : 0;    // score is uncapped; only the drawn bar stops at MAX
   state.scores[today] = score() + d1;
-  state.scores2[today] = score2() + d2;
-  state.undo.stack.push([d1, d2]);
+  state.undo.stack.push([d1, 0]);
   save(); render();
   fx(points, src);
 }
@@ -55,38 +48,40 @@ function undo() {
   if (p === undefined) return;
   if (!Array.isArray(p)) p = [p, 0];
   state.scores[today] = score() - p[0];
-  state.scores2[today] = score2() - p[1];
   save(); render();
 }
 
 // Re-zero sets both bars to 0 and is recorded on the undo stack, so "Undo last" restores it.
 function rezero() {
   rollover();
-  const s1 = score(), s2 = score2();
-  if (!s1 && !s2) return;
-  state.scores[today] = 0; state.scores2[today] = 0;
-  state.undo.stack.push([-s1, -s2]);
+  const s1 = score();
+  if (!s1) return;
+  state.scores[today] = 0;
+  state.undo.stack.push([-s1, 0]);
   save(); render();
   if (!reduceMotion()) $("#bars").animate([{opacity:.2,transform:"scale(.9)"},{opacity:1,transform:"scale(1)"}], {duration: 350, easing:"ease-out"});
 }
 
-const PX = 4, NEG_CAP = 40, LABEL_ROOM = 8;   // px per point; bars draw down to -NEG_CAP
+const RIGHT = 0.8;   // fraction of the page width the bar spans (right edge of the 30 line)
+const NEG_CAP = 10;   // bar draws left of zero down to -NEG_CAP; PX (px per point) scales so the bar fills the width
 function render() {
-  const v = [score(), score2()];
-  const neg = Math.min(NEG_CAP, Math.max(LABEL_ROOM, -v[0], -v[1]));   // always leave room below zero for the numbers
-  $("#bars").style.height = (MAX + neg) * PX + "px";
-  $("#bars").style.setProperty("--zero", MAX * PX + "px");
+  const W = $("#top").clientWidth || 320, PXN = W / (MAX + NEG_CAP);   // left side: px per point (unchanged)
+  const PXP = (W * RIGHT - NEG_CAP * PXN) / MAX;                        // right side: shorter
+  const v = [score()];
+  $("#bars").style.setProperty("--zero", NEG_CAP * PXN + "px");
+  $("#bars").style.width = W * RIGHT + "px";
   v.forEach((x, i) => {
     const fill = $("#fill" + (i + 1));
-    const h = Math.min(Math.abs(x), x < 0 ? NEG_CAP : MAX) * PX;
-    fill.style.height = h + "px";
-    fill.style.top = x >= 0 ? (MAX * PX - h) + "px" : (MAX * PX) + "px";
+    const w = Math.min(Math.abs(x), x < 0 ? NEG_CAP : MAX) * (x < 0 ? PXN : PXP);
+    fill.style.width = w + "px";
+    fill.style.left = x >= 0 ? (NEG_CAP * PXN) + "px" : (NEG_CAP * PXN - w) + "px";
     fill.className = "fill " + (x > 0 ? "pos" : x < 0 ? "neg" : "");
   });
+  $("#num").textContent = v[0];
+  $("#num").className = v[0] > 0 ? "pos" : v[0] < 0 ? "neg" : "";
   $("#date").textContent = new Date().toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"});
   $("#undo").disabled = !state.undo.stack.length;
-  $("#rezero").disabled = !v[0] && !v[1];
-  if ($("#tab-graph").classList.contains("active")) drawChart();
+  $("#rezero").disabled = !v[0];
 }
 
 
@@ -112,7 +107,7 @@ function fxPalette(pos, s) {
 function fx(points, src) {
   if (reduceMotion() || !points) return;
   const pos = points > 0, i = Math.min(1, Math.abs(points) / 15);
-  const pal = fxPalette(pos, score() + score2()), col = pal.main;
+  const pal = fxPalette(pos, score()), col = pal.main;
   const dir = pos ? -1 : 1;                       // up for gains, down for losses
   const done = (a, el) => { a.onfinish = () => el.remove(); };
 
@@ -173,89 +168,22 @@ BUTTONS.forEach(b => {
   el.onclick = () => press(b.points, b.bars, el);
   cols[b.points >= 0 ? 0 : 1].appendChild(el);
 });
+// every button gets the height of the tallest one
+function matchHeights() {
+  const bs = document.querySelectorAll(".sc");
+  bs.forEach(b => b.style.height = "auto");
+  const h = Math.max(...Array.from(bs, b => b.offsetHeight));
+  bs.forEach(b => b.style.height = h + "px");
+}
+matchHeights();
+addEventListener("resize", matchHeights);
+addEventListener("load", matchHeights);
 $("#undo").onclick = undo;
 $("#rezero").onclick = rezero;
-
-// ---- pages: "#graph" shows the graph page, anything else the main page
-function route() {
-  const g = location.hash === "#graph";
-  $("#tab-today").classList.toggle("active", !g);
-  $("#tab-graph").classList.toggle("active", g);
-  document.body.classList.toggle("graph", g);
-  window.scrollTo(0, 0);
-  render();
-}
-addEventListener("hashchange", route);
-$("#back").onclick = () => { location.hash = ""; };
-
-// ---- chart
-let range = 30;
-document.querySelectorAll(".chip").forEach(c => c.onclick = () => {
-  range = +c.dataset.range;
-  document.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === c));
-  drawChart();
-});
-function series() {
-  let rows = Object.keys(state.scores).sort().map(d => [d, state.scores[d] || 0, state.scores2[d] || 0]);
-  if (!rows.some(r => r[0] === today)) rows.push([today, 0, 0]);
-  if (range) rows = rows.slice(-range);
-  return rows;
-}
-const BAR_COLORS = ["#d97757", "#4a7fb5"];
-function drawChart() {
-  const cv = $("#chart"), dpr = window.devicePixelRatio || 1;
-  const W = cv.clientWidth, H = cv.clientHeight;
-  cv.width = W * dpr; cv.height = H * dpr;
-  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
-  const rows = series(), v1 = rows.map(r => r[1]), v2 = rows.map(r => r[2]), all = v1.concat(v2);
-  const L = 36, R = 12, T = 14, B = 26;
-  let lo = Math.min(0, ...all), hi = Math.max(MAX, ...all);
-  const pw = W - L - R, ph = H - T - B;
-  const X = i => L + (rows.length === 1 ? pw / 2 : i * pw / (rows.length - 1));
-  const Y = v => T + (hi - v) * ph / (hi - lo);
-  g.font = "11px system-ui"; g.fillStyle = "#8f7a66"; g.strokeStyle = "#e6d5ba"; g.lineWidth = 1;
-  const step = Math.max(1, Math.ceil((hi - lo) / 5));
-  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
-    g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke();
-    g.textAlign = "right"; g.fillText(v, L - 6, Y(v) + 4);
-  }
-  g.strokeStyle = "#8f7a66"; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(W - R, Y(0)); g.stroke();
-  g.setLineDash([4, 4]); g.beginPath(); g.moveTo(L, Y(MAX)); g.lineTo(W - R, Y(MAX)); g.stroke(); g.setLineDash([]);
-  [v1, v2].forEach((vals, k) => {
-    g.strokeStyle = BAR_COLORS[k]; g.lineWidth = 2.5; g.lineJoin = "round"; g.beginPath();
-    vals.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke();
-    g.fillStyle = BAR_COLORS[k]; vals.forEach((v, i) => { g.beginPath(); g.arc(X(i), Y(v), 3.5, 0, 7); g.fill(); });
-  });
-  g.fillStyle = "#8f7a66"; g.textAlign = "center";
-  [0, rows.length - 1].forEach(i => { if (rows[i]) { g.textAlign = i ? "right" : "left"; g.fillText(rows[i][0].slice(5), X(i), H - 8); } });
-  const st = (n, vals) => { const t = vals.reduce((a, b) => a + b, 0); return `${n}: total ${t} · avg ${(t / vals.length).toFixed(1)} · best ${Math.max(...vals)} · worst ${Math.min(...vals)}`; };
-  $("#stats").innerHTML = `${rows.length} day(s)<br><span style="color:${BAR_COLORS[0]}">&#9679;</span> ${st("Bar 1", v1)}<br><span style="color:${BAR_COLORS[1]}">&#9679;</span> ${st("Bar 2", v2)}`;
-}
-addEventListener("resize", () => $("#tab-graph").classList.contains("active") && drawChart());
-
-// ---- export / share
-const csv = () => "date,bar1,bar2\n" + Object.keys(state.scores).sort().map(d => `${d},${state.scores[d]},${state.scores2[d] || 0}`).join("\n") + "\n";
-const json = () => JSON.stringify(Object.fromEntries(Object.keys(state.scores).sort().map(d => [d, {bar1: state.scores[d], bar2: state.scores2[d] || 0}])), null, 2);
-const msg = t => { $("#msg").textContent = t; };
-function download(name, text, type) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([text], { type }));
-  a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-$("#dl-csv").onclick = () => { download("daily-scores.csv", csv(), "text/csv"); msg("CSV downloaded."); };
-$("#dl-json").onclick = () => { download("daily-scores.json", json(), "application/json"); msg("JSON downloaded."); };
-$("#share").onclick = async () => {
-  try {
-    const file = new File([csv()], "daily-scores.csv", { type: "text/csv" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "Daily scores" });
-    else if (navigator.share) await navigator.share({ title: "Daily scores", text: csv() });
-    else { await navigator.clipboard.writeText(csv()); msg("Sharing isn't supported here; CSV copied to clipboard."); }
-  } catch (e) { if (e.name !== "AbortError") msg("Couldn't share: " + e.message); }
-};
 
 // ---- lifecycle
 document.addEventListener("visibilitychange", () => !document.hidden && rollover());
 setInterval(rollover, 30000);
-route();
+addEventListener("resize", render);
+render();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
